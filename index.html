@@ -28,15 +28,15 @@
       clip-path:inset(0 0 0 0); z-index:9; }
     #hands{ position:absolute; bottom:-1px;top:0; left:50%; transform:translateX(-50%); width:25%;
       display:flex;flex-direction:column-reverse; }
-    .slot{ background:var(--coinCol); flex:1; visibility:hidden; display:grid;place-items:center;
-      overflow:hidden;min-height:0; } .slot.on{visibility:visible;}
+    .slot{background:var(--coinCol); flex:1; visibility:hidden; min-height:0;} .slot.on{visibility:visible;}
     .cb .cb::after{content:'G'; line-height:1;}
-    .cb .slot.cb::after{font-size:28cqw; transform:translateY(-11%);}
+    .cb .slot.cb::after{font-size:28cqw; transform:translate(-4%,-11%); display:grid;place-items:center;}
     .tile{ width:100%;height:100%; position:relative; container-type:inline-size;
       background-color:var(--tileCol); outline:1px solid var(--tileCol); outline-offset:-0.5px; }
     .wall{--tileCol:#444; z-index:1;}
-    .coin{background-color:var(--coinCol); width:35%;height:35%; display:grid;place-items:center;}
-    .cb .coin.cb::after{font-size:calc(35cqw/var(--gridDim)); transform:translateY(-5%);}
+    .coin{background-color:var(--coinCol); width:35%;height:35%;}
+    .cb .coin.cb::after{ font-size:calc(35cqw/var(--gridDim)); transform:translateY(-5%);
+      display:grid;place-items:center; }
     .gate{ width:85%;height:85%; background:transparent; outline:calc(10cqw/var(--gridDim)) solid var(--coinCol);
       outline-offset:calc(-10cqw/var(--gridDim)); display:flex; align-items:center;justify-content:center;
       position:relative; }
@@ -49,14 +49,13 @@
     .cb .plate.full.cb::after{ font-size:calc(30cqw/var(--gridDim)); display:block;
       align-items:center; justify-content:center; transform:translateY(-5%); }
     .plate.omni{background-color:#bbb;}
-    .station{ border:calc(4cqw/var(--gridDim)) solid #bbb; width:97%;height:97%; display:grid;
-      background-color:#000; }
-    .joiner{position:relative; background-color:transparent; overflow:hidden;}
-    .joinerBand{ position:absolute; width:25%;height:110%; background-color:var(--coinCol);
-      top:-5%;left:30%;transform:translateX(-50%); }
-    .joinerSingle{ position:absolute; width:25%;height:28%; background-color:var(--coinCol);
-      top:75%;left:70%;transform:translateX(-50%); }
-    .joinerOmni{background-color:#777;}
+    .station{border:calc(4cqw/var(--gridDim)) solid #bbb; width:97%;height:97%; display:grid; background-color:#000;}
+    .joiner{position:relative; overflow:hidden;}
+    .joinerEl{position:absolute; background-color:var(--col); transform:translateX(-50%);}
+    .joinerEl.band{width:25%;height:110%; top:-5%;left:30%;}  .joinerEl.tri{width:25%;height:78%; top:25%;left:30%;}
+    .joinerEl.single{width:25%;height:28%; top:75%;left:70%;}
+    .cb .joinerEl.single.cb::after{ font-size:calc(25cqw/var(--gridDim)); transform:translateY(-11%);
+      display:grid;place-items:center; }
     .water{ background-color:var(--c1Col); width:80%;height:80%; clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
       z-index:8; }
     .dirt{--tileCol:var(--dirtCol);}
@@ -71,7 +70,7 @@
       --btnT:clamp(0,(var(--buttonLeft) - 1)/(var(--buttonMax) - 1),1); --btnOn:clamp(0,var(--buttonLeft),1);
       opacity:calc((.2 + .8*var(--btnT))*var(--btnOn)); grid-area:1/1; }
     .beltTri{ background-color:var(--col); --col:var(--c3Col); width:80%;height:80%;
-      display:flex; align-items:center;justify-content:center; }
+       display:flex; align-items:center;justify-content:center; }
     .beltTri[data-type="u"]{clip-path:polygon(50% 10%,0% 90%,100% 90%);}
     .beltTri[data-type="r"]{clip-path:polygon(90% 50%,10% 0%,10% 100%);}
     .beltTri[data-type="d"]{clip-path:polygon(50% 90%,0% 10%,100% 10%);}
@@ -79,8 +78,8 @@
     .beltTri[data-type="g"]{clip-path:none; width:70%;height:70%;}
     .beltTri[data-type="x"]{ width:70%;height:70%; background:transparent;
       border:calc(6cqw/var(--gridDim)) solid var(--col); }
-    .beltTri[data-type="X"]{ clip-path: polygon(0 0,10% 0,50% 40%,90% 0,100% 0,100% 10%,60% 50%,100% 90%,100% 100%,90% 100%,50% 60%,10% 100%,0 100%,0 90%,40% 50%,0 10%);
-      width:70%;height:70%; }
+    .beltTri[data-type="X"]{ clip-path: polygon(10% 0,50% 40%,90% 0,100% 10%,60% 50%,100% 90%,90% 100%,50% 60%,
+      10% 100%,0 90%,40% 50%,0 10%); width:70%;height:70%; }
     .beltTri.off{display:none;}
     .cb .beltTri.cb::after{font-size:calc(35cqw/var(--gridDim));}
     .cb .beltTri.cb[data-type="u"]::after{transform:translateY(16%);}
@@ -89,7 +88,7 @@
     .cb .beltTri.cb[data-type="l"]::after{transform:translate(40%,-6%);}
     .cb .beltTri.cb[data-type="g"]::after{transform:translateY(-5%);}
     .cb .beltTri.cb[data-type="x"]::after{transform:translateY(-5%);}
-    .cb .beltTri.cb[data-type="X"]::after{transform:translateY(-5%);}
+    .cb .beltTri.cb[data-type="X"]::after{transform:translateY(-5%); font-size:calc(30cqw/var(--gridDim));}
     .belt{background-color:transparent; border:calc(4cqw/var(--gridDim)) solid var(--c3Col); width:98%;height:98%;}
     .end{ width:100%;height:100%; display:flex; align-items:center; justify-content:center; text-align:center;
       font-size:3.8cqw; color:#fff; z-index:99;
@@ -176,10 +175,14 @@
           else{ if(slotsUsed==0)continue; o.st=slots[--slotsUsed],slots[slotsUsed]=-1,dHands(),setGotST(o.st)
             ,o.el.style='--coinCol:'+coinCols[o.st],grid(o.el,x,y),o.el.classList.toggle('cb',o.st==3); }
           o.got=!o.got,o.el.classList.toggle('full',o.got); }
-        else if(t=='j'){ a=slots[0]; if(slotsUsed==4){ if(o.st!=null&&a!=o.st)continue;
-            if(slots.some(me=>me!=a))continue; if(a!=0&&a!=1)continue; slotsUsed=1,slots=[a+1,-1,-1,-1],dHands();
-            continue; } if(slotsUsed!=1)continue; if(o.st!=null&&a!=o.st+1)continue; if(a!=1&&a!=2)continue;
-          b=a-1; slotsUsed=4,slots=[b,b,b,b],dHands(); }
+        else if(t=='j'){ a=slots[0];
+          if(slotsUsed==4){ if(o.st!='o'&&o.st!='O'&&a!=+o.st)continue; if(slots.some(me=>me!=a))continue;
+            if(a!=0&&a!=1)continue; slotsUsed=1,slots=[a+1,-1,-1,-1],dHands(); continue; }
+          if(slotsUsed==3){ ok=(o.st=='3'||o.st=='O')&&a==0&&slots[1]==0&&slots[2]==0; if(!ok)continue;
+            slotsUsed=1,slots=[3,-1,-1,-1],dHands(); continue; }
+          if(slotsUsed!=1)continue; ok=o.st=='0'&&a==1||o.st=='1'&&a==2||o.st=='3'&&a==3
+          ||o.st=='o'&&(a==1||a==2)||o.st=='O'&&(a==1||a==2||a==3);
+          if(!ok)continue; b=a==2?1:0, slotsUsed=a==3?3:4,slots=[b,b,b,a==3?-1:b],dHands(); }
         else if(t=='~'){water=coinCount(1);}
         else if(t=='b'){on=o;}
         else if(t=='@'){ if(cleared)continue; gi=getGotIdx(); if(gi!=-1&&got[gi].dx==null)continue;
@@ -227,13 +230,7 @@
       for(i=0;i<=end;++i,x+=dx,y+=dy)if(abs(mid-i)>=gap)makeWall(x,y); }
     function makeGuy(){ for(i=0;i<4;++i)waterEl[i]=el=makeEl('water'),el.hidden=true,land.appendChild(el);
       land.appendChild(guyMold.content.cloneNode(true)); dGuyPos();dHands(); }
-    function makePart(name,dad,st){ n=makeEl(name),n.style='--coinCol:'+coinCols[st],dad.appendChild(n);
-      return n; }
-    function makeJoiner(x,y){ n=makeBasic('j','station',x,y),n.st=st;
-      el=n.el.appendChild(makeEl('joiner')),makePart('joinerBand',el,st),makePart('joinerSingle',el,st+1); }
-    function makeJoinerOmni(x,y){ el=makeBasic('j','station',x,y).el.appendChild(makeEl('joiner'));
-      el.appendChild(makeEl('joinerBand')).classList.toggle('joinerOmni',true);
-      el.appendChild(makeEl('joinerSingle')).classList.toggle('joinerOmni',true); }
+      
     function makeBasic(t,cName,x,y){ el=makeEl(cName),grid(el,x,y),land.appendChild(el);
       return obj[obj.push({t,x,y,el})-1]; }
     function makeFlavor(t,cName,x,y,st,dark=0){ el=makeEl(cName); el.style='--coinCol:'+coinCols[st];
@@ -248,7 +245,12 @@
         case'o':if(dirt)break;makeOmni(x,y);break;
         case'g':cp=null;if(s[++p]=="'")++p,z=s.indexOf("'",p),cp=s.slice(p,z),p=z+1;st=+s[p];
           if(cp&&loadIn&&!dev)myX=x,myY=y;if(cleared||isGot())break;makeFlavor(c,'gate',x,y,st).cp=cp;break;
-        case'j':st=s[++p];if(dirt)break;st=='o'?makeJoinerOmni(x,y):st=+st,makeJoiner(x,y);break;
+        case'j':st=s[++p];if(dirt)break; n=makeBasic('j','station',x,y),n.st=st; el=n.el.appendChild(makeEl('joiner'));
+          elA=makeEl('joinerEl'),elB=makeEl('joinerEl single'); elA.classList.toggle(st=='3'?'tri':'band',true);
+          if(st=='3')elB.classList.toggle('cb',true); el.appendChild(elA),el.appendChild(elB);
+          elA.style.setProperty('--col',st=='O'?shroudDarkCol:st=='o'?shroudCol:st=='3'?coinCols[0]:coinCols[+st]);
+          elB.style.setProperty('--col',st=='o'||st=='O'?shroudCol:st=='3'?coinCols[3]:coinCols[+st+1]);
+          if(st=='O')el.appendChild(makeEl('joinerEl tri')).style.setProperty('--col',shroudCol);break;
         case'~':makeBasic('~','water',x,y);break;
         case'b':empty=0;if(s[++p]=='x')++p,empty=1,dirt=1;if(!cleared){
             gi=dirtGot.findIndex(g=>g.r==room&& g.x==x&& g.y==y);
@@ -263,7 +265,7 @@
         case'.':if(!dirt)makeBasic('.','button',x,y);break;
         case',':st=+s[++p];if(dirt)break;o=makeBasic(',','case',x,y),o.st=st,o.el.appendChild(makeEl('caseRing'));
           if(!cleared&&buttonLeft&&!isGot())makeFlavor('c','coin',x,y,st);break;
-        case'G':st=+s[++p],d=s[++p],code=s.slice(++p,p+4),p+=3; let solved=cleared||isGot(),green=!isNum(code[0]);
+        case'G':{ st=+s[++p],d=s[++p],code=s.slice(++p,p+4),p+=3; let solved=cleared||isGot(),green=!isNum(code[0]);
           o=makeBasic('G','beltTri',x,y);o.st=st;
           dx=d=='r'?1:d=='l'?-1:0,dy=d=='d'?1:d=='u'?-1:0,bx=x+(dx<0?-4:dx>0?1:0),by=y+(dy<0?-4:dy>0?1:0);
           o.el.dataset.type=d; cl=o.el.classList; if(green)cl.toggle('cb',true); if(solved)cl.toggle('off',true);
@@ -275,8 +277,7 @@
             cl=el.classList,cl.toggle('off',hide); el.dataset.type=green&&!solved?'g':d;
             el.style.setProperty('--col',green?(solved?coinCols[3]:darkCols[3]):coinCols[z-'0']);
             if(green||z=='3')cl.toggle('cb',true); land.appendChild(el); }
-          o.rx=tx+dx,o.ry=ty+dy; if(solved&&!cleared&&!isGotAt(o.rx,o.ry))makeFlavor('c','coin',o.rx,o.ry,st);
-          break;
+          o.rx=tx+dx,o.ry=ty+dy; if(solved&&!cleared&&!isGotAt(o.rx,o.ry))makeFlavor('c','coin',o.rx,o.ry,st); }break;
         case'}':makeBasic('}','end',x,y).el.textContent='This game is in active development.\nMore to come...';
           break; }}
     function newRoom(dx=0,dy=0){ for(let j=0;j<4;++j)wh=waterHistory[j],wh.x=wh.y=-1;on=null,hitchInput(),obj=[]
@@ -335,14 +336,24 @@
       c(24,5);if(r('four_3TierJoin',24,5))return; c(24,4);if(r('four_3TierSplit',24,4))return;
       c(24,3);if(r('four_colorful',24,3))return; c(24,2),c(23,2,23,4);if(r('farm_intro',23,4))return;
       c(23,5,23,6);if(r('farm_patches',23,6))return; c(23,7,26,8),c(26,6,27);if(r('farm',27,6))return;
-      c(27,7,28),c(28,6);if(r('green_intro',27,7))return; c(27,8,28);if(r('green_spacer',28,8))return;
-      c(29,5,31,8),c(31,4);if(r('green_workout',29,5))return; }
+      c(27,7,28),c(28,6);if(r('green_intro',27,7))return;
+      /* Temporary checkpoint shuffle
+      c(27,8,28);if(r('green_spacer',28,8))return;
+      c(29,5,31,8),c(31,4);if(r('green_workout',29,5))return;
+      */
+      c(27,8,28);if(r('green_workout',28,8))return;
+      c(29,5,31,8),c(31,4);if(r('green_spacer',29,5))return;
+      // Temporary checkpoint shuffle
+      c(27,5,28),c(27,4);if(r('green_joinYellow',27,4))return;
+      c(28,4,29);if(r('green_joinRed',29,4))return;
+      c(30,4),c(30,3,31);if(r('three_intro',30,3))return;
+    }
     checkpoints=["intro_jailcell","intro_maze","intro_overfill","intro_blue","intro_omni","intro_traffic",
       "intro_joiner","intro_joinMix","intro_splitter","intro_joinSplit","intro_splitOne","intro_mine","field",
       "water_intro","water_farm","light_intro","light_remove","light_three","light_blue","lightwater","red_intro",
       "red_3TierJoin","red_3TierSplit","red_light","red_water","button_intro","button_field","journey","four_intro",
       "four_join","four_3TierJoin","four_3TierSplit","four_colorful","farm_intro","farm_patches","farm","green_intro",
-      "green_spacer","green_workout"];
+      "green_spacer","green_workout","green_joinYellow","green_joinRed","three_intro"];
 
     let wl=window.location,wlh=wl.hostname,site="redsquaregame.com";if(wlh!==site&&wlh!="")wl.href="https://"+site;
     document.body.addEventListener('pointerdown',(e)=>{ if(e.button>1)return; e.preventDefault(); stopInput();
@@ -391,7 +402,7 @@
     document.documentElement.style.cssText+='--guyCol:#f00;--dirtCol:#422E20;--lightOffCol:#404000;'
     +'--beltOffCol:#031C03;'
     +'--c0Col:'+coinCols[0]+';--c1Col:'+coinCols[1]+';--c2Col:'+coinCols[2]+';--c3Col:'+coinCols[3]+';';
-    wildcardCol='#bbb';
+    wildcardCol='#bbb',shroudCol='#777',shroudDarkCol='#444';
 
     restartCount=0,restartFlip=false,unlockDev=0,warpCount=0;
     input={ type:null,key:null,dirX:0,dirY:0,loop:null,targX:0,targY:0,pointerId:null,view:false,mouse:false
@@ -512,35 +523,73 @@
       "11L1T1BR 2dg1lw>w5jo^>rTc0ls<<lT5vrTc1llT7u>ToR6",
       "17L 2T~dxrxexxrrT5.qqWuuL3ddW>b,15xxvWuuR3ddWqlb,15zzvWuuL3ddWrb,1>dbc05eeWR3Wd<bc05Q3Tbxc0ldzR3S4D4zulvl>"
       +"S4R8qleS4U4rl<T7rw1rw","17R 1D4T~rxs>^ruR6drxD6Z3L3<quqU68<uuT5ubc1dc0",
-    /*26*/"5","5","5","7T1LRB 2xWdlldd>dWrc1","7T1LRB 2xWdlldd>dWrc2","11TLB2R28<uWursrg2rrdW2dToL4D4T5qjo3zzc0",
+//#endregion
+    /*26*/
+      "9TLBR1",
+      "9TL1",
+      "9TR",
+      "7T1LRB 2xWdlldd>dWrc1","7T1LRB 2xWdlldd>dWrc2","11TLB2R28<uWursrg2rrdW2dToL4D4T5qjo3zzc0",
       "17B1L2 8T~eU3qqueueuererxreT7eWuuxrzR6>1rD3W5R6ubc0vvlbc01X4rbc07E4bc06uL3Tbxc0lddrrdd<ddrr1S3X4ddrdse^uull"
       +"7S4E4rsu<d","17RB 1D3T~rrrerruuT6L5dbc3<<dbc0^^rbc0>>ubc0Q3bc0L6D4bc0<D4bc07E3rbc01xR6Tbxc0R6xL4<lslzldlls>"
       +"R10uL84S3^uR11>rdL5<L3<ldR13dL13dR9>rrdL6<L4zR13dL13drr>R9zL11T9qwqc0",
-//#endregion
-    /*27*/"5","5","5","5","5","11T2LRB2 7^eWR3srg'farm'2R4^L3slg3L4Weec3qc3dc2ec2R4xc3lc2ec2",
+    /*27*/
+      "9TL",
+      "9",
+      "9R",
+
+      "9R1B1TL 5qj38eWuL3Wzg0rg0rg'green_joinYellow'01xTc3>>>Tro9qolo6qo",
+      "11B1L1TR 4xwug3uw8qWuR4WxTc0L33zdlu7eurdT5j31xToR3T",
+      "11T2LRB2 7^eWR3srg'farm'2R4^L3slg3L4Weec3qc3dc2ec2R4xc3lc2ec2",
       "11B1R1TL 6qwdg'green_intro'3dw8qWuR4WxTc3uuT5dG3ugxxx7ep31xp3",
       "11L1B1TR 8qWu>dWlg3ug09qToU8T5xrG0uggggzW^U44erD4WzTc0rrT1xrTc3rdlT",
-    /*28*/"5","5","5","5","3TLR 5}",
-      "13T2R1LB 6qwdg3dw5dG3ugggx1xxc33zzc38uc3",
+    /*28*/
+      "9L",
+      "9",
+      "9R",
+
+      "11T1B1LR 8qwrg1rw5j3dj09qqG1ugggg4eTc1vvT1xToR3>R3T",
+      "9T1LR 2zwrg0rw9lWL4<W4r^uTc0ddT9<uG0ugxxx3zo",
+      "13T2R1LB 6qwdg3dw5vG3ugggx1xc33zc38uc3",
       "13L1T1RB 2zwrg3rw 4>rvdG3uggxx5vdG3ugggx6<lvdG3ugxxx1xxc3",
+      /* Temporary checkpoint shuffle
       "13T1B1LR 8qWu>dWlg'green_spacer'0ug35vG3uxggx1xToD33zD3T7eTc0urdT9qTc3uzT",
-    /*29*/"5","5","5","5",
-      "5LR 7rWU4>D4W5ug'green_workout'0",
+      */
+      "13T1B1LR 8qWu>dWlg'green_workout'0ug35vG3uxggx1xToD33zD3T7eTc0urdT9qTc3uzT",
+      // Temporary checkpoint shuffle
+    /*29*/
+      "9L",
+      "9",
+      "9R",
+
+      "11T1B1LR 8qwrg'green_joinRed'2rw5lj3rj0rj14eeG2dxgxg3zToD8T1xTc2rrT",
+      /* Temporary checkpoint shuffle
+      "7LRB1 3lWL3dWlg'green_workout'05j3",
+      */
+      "7LRB1 3lWL3dWlg'green_spacer'05j3",
+      // Temporary checkpoint shuffle
       "13R1B1TL 8qwrg0rw1x>rToR4T5lU2G0dxgxgD5>G0ugxgx9qc31xc07ec0",
       "11R1L1TB 4ewdg0dw5^G0dxxxg7eTc0uuT3zo9qo",
       "13T1L1RB 4ewdg0dwX2dG0ugxxx>G0uxgxx>G0uxxgx>G0uxxxg2D3lo>o3zzc3",
-    /*30*/"5","5","5","5",
+    /*30*/
+      "9L",
+      "3TLB 5}",
+      "11R1B2L1T 4xw^wdg'three_intro'25jO^To>vv<<^^T1xc0",
+    
+      "11T1L1BR 4xWr^lWdg3rg15jO1xTc3ddT7eTc1uuT3zdTc0D6T",
       "11B1T1LR 5vG3uxxxg4rc12zwrg3rw",
       "13R1T1LB 6qwdg0dw5>^G0lxgggvvG0lggxg^L5G0rgxgg1xc33zc08u<lToR6T",
       "9L1R1TB 6qwdg3dwlc0uc1uc25vG3uxxxg",
       "13L1TR 5v<G2ugxxg>>G2uxggg",
-    /*31*/"5","5","5",
+    /*31*/
+      "9LB",
+      "9RB",
+      "9T2LRB 8^lTc3rreL4uR4uL4err1xW3z7e9qW",
+
       "11R3TLB 1xG0dxggg>G0dgxgg>G0dggxgrWD5<U5<D5vl>R3W7eG1rxggx",
       "13R3L3T1B 2zwrg1rw5eTo>vvs^<<<vs^^>T8^jo",
       "11L3R1TB 5eeuG0lxgxxL5dG0dxxgxD5rG0rxgxxR5uG0uxxgx",
       "13L1TB 4ewdg2dw5,2qTo^>vvv<^T",
-      "13 1w7WR7exR3U3qeU7W8>T~E4T<<bc36qq@3l1qwvw8^l.5,3"
-  ];
-    startRoom=[18,2]; devR=[29,5
+      "13 1w7WR7exR3U3qeU7W8>T~E4T<<bc36qq@3l1qwvw8^l.5,3" ];
+    startRoom=[18,2]; devR=[30,3
     ],devR=[0,0
     ];initRooms();</script></body></html>
