@@ -102,8 +102,12 @@
     <div class="arrow left"></div><div class="arrow right"></div>
     <div class="arrow up"></div><div class="arrow down"></div>
   </div></template><div id="land"></div>
-  <script> const {min,max,abs,sign}=Math; function clamp(x,lo,hi){return min(max(x,lo),hi);}
+  <script> const {min,max,abs,sign,cos}=Math; function clamp(x,lo,hi){return min(max(x,lo),hi);}
     function isNum(c){return c>='0'&&c<='9';}
+    function lenSq(vx,vy){return vx*vx+vy*vy;}
+    function inAngle(Ax,Ay,Bx,By,deg){ var dot=Ax*Bx+Ay*By,lenASq=lenSq(Ax,Ay),lenBSq=lenSq(Bx,By);
+      if(dot<=0)return false; var cosTheta=cos(deg*(Math.PI/180)),cosThetaSq=cosTheta*cosTheta;
+      return (dot*dot)>=cosThetaSq*lenASq*lenBSq; }
 
     function startInputTimers(das,arr){prevTime=performance.now(),input.isDAS=true;
       function tick(time){ if(input.isDAS){ if(time-prevTime>=das)input.isDAS=false,prevTime=time,input.stepFn();
@@ -248,9 +252,11 @@
         case'j':st=s[++p];if(dirt)break; n=makeBasic('j','station',x,y),n.st=st; el=n.el.appendChild(makeEl('joiner'));
           elA=makeEl('joinerEl'),elB=makeEl('joinerEl single'); elA.classList.toggle(st=='3'?'tri':'band',true);
           if(st=='3')elB.classList.toggle('cb',true); el.appendChild(elA),el.appendChild(elB);
-          elA.style.setProperty('--col',st=='O'?shroudDarkCol:st=='o'?shroudCol:st=='3'?coinCols[0]:coinCols[+st]);
+          elA.style.setProperty('--col',st=='O'||st=='o'?shroudCol:st=='3'?coinCols[0]:coinCols[+st]);
           elB.style.setProperty('--col',st=='o'||st=='O'?shroudCol:st=='3'?coinCols[3]:coinCols[+st+1]);
-          if(st=='O')el.appendChild(makeEl('joinerEl tri')).style.setProperty('--col',shroudCol);break;
+          if(st=='O'){ elC=el.appendChild(makeEl('joinerEl tri')),elC.style.setProperty('--col',shroudCol);
+            elA.style.left='19%',elC.style.left='50%',elB.style.left='81%';
+            elA.style.width=elB.style.width=elC.style.width='23%'; } break;
         case'~':makeBasic('~','water',x,y);break;
         case'b':empty=0;if(s[++p]=='x')++p,empty=1,dirt=1;if(!cleared){
             gi=dirtGot.findIndex(g=>g.r==room&& g.x==x&& g.y==y);
@@ -313,7 +319,7 @@
       cp=localStorage.getItem('checkpoint'); if(cp&&!dev)loadCheckpoint(cp),outgrowHelp=true; newRoom(); }
     function restart(){ localStorage.removeItem('checkpoint'); got=[],dirtGot=[]; slotsUsed=0,slots=[-1,-1,-1,-1];
       help=false,outgrowHelp=false; initRooms(); }
-    function warp(n){ let warpCPs=['field','lightwater','journey','farm'];restart(),cp=warpCPs[n-2]
+    function warp(n){ let warpCPs=['field','lightwater','journey','farm','green_workout'];restart(),cp=warpCPs[n-2]
       ,localStorage.setItem('checkpoint',cp),loadCheckpoint(cp),newRoom(); }
     function loadCheckpoint(cp){ if(!checkpoints.includes(cp))return;
       function c(y1,x1,y2=y1,x2=x1){for(y=y1;y<=y2;++y)for(x=x1;x<=x2;++x)roomClear[roomID([y,x])]=true;}
@@ -336,17 +342,9 @@
       c(24,5);if(r('four_3TierJoin',24,5))return; c(24,4);if(r('four_3TierSplit',24,4))return;
       c(24,3);if(r('four_colorful',24,3))return; c(24,2),c(23,2,23,4);if(r('farm_intro',23,4))return;
       c(23,5,23,6);if(r('farm_patches',23,6))return; c(23,7,26,8),c(26,6,27);if(r('farm',27,6))return;
-      c(27,7,28),c(28,6);if(r('green_intro',27,7))return;
-      /* Temporary checkpoint shuffle
-      c(27,8,28);if(r('green_spacer',28,8))return;
-      c(29,5,31,8),c(31,4);if(r('green_workout',29,5))return;
-      */
-      c(27,8,28);if(r('green_workout',28,8))return;
-      c(29,5,31,8),c(31,4);if(r('green_spacer',29,5))return;
-      // Temporary checkpoint shuffle
-      c(27,5,28),c(27,4);if(r('green_joinYellow',27,4))return;
-      c(28,4,29);if(r('green_joinRed',29,4))return;
-      c(30,4),c(30,3,31);if(r('three_intro',30,3))return;
+      c(27,7,28),c(28,6);if(r('green_intro',27,7))return; c(27,8,28);if(r('green_spacer',28,8))return;
+      c(29,5,31,8),c(31,4);if(r('green_workout',29,5))return; c(27,5,28),c(27,4);if(r('green_joinYellow',27,4))return;
+      c(28,4,29);if(r('green_joinRed',29,4))return; c(30,4),c(30,3,31);if(r('three_intro',31,3))return;
     }
     checkpoints=["intro_jailcell","intro_maze","intro_overfill","intro_blue","intro_omni","intro_traffic",
       "intro_joiner","intro_joinMix","intro_splitter","intro_joinSplit","intro_splitOne","intro_mine","field",
@@ -368,7 +366,9 @@
       ,input.mouse=mouse; beginInput(pStep,360,130); });
     document.body.addEventListener('pointermove',(e)=>{ if(e.pointerType=='mouse'&&e.buttons==0)return;
       if(e.pointerId!=input.pointerId)return; if(input.view){ dx=e.clientX-input.targX,dy=e.clientY-input.targY;
-        let thresh=max(0.75/gridDim,(input.mouse?.05:.07))*bounds; if(dx*dx+dy*dy<thresh*thresh)return; }
+        let thresh=max(0.75/gridDim,(input.mouse?.05:.07))*bounds; if(dx*dx+dy*dy<thresh*thresh)return;
+        box=guy.getBoundingClientRect(),h=box.width/2,cx=box.left+h,cy=box.top+h,vx=cx-input.targX,vy=cy-input.targY;
+        if(inAngle(dx,dy,vx,vy,20)){input.targX=e.clientX,input.targY=e.clientY;return;} }
       input.targX=e.clientX,input.targY=e.clientY,input.view=false; });
     document.body.addEventListener('pointerup',(e)=>{if(input.type=='p'&&e.pointerId==input.pointerId)stopInput();});
     document.body.addEventListener('pointercancel',(e)=>{
@@ -379,7 +379,7 @@
       if(k=='ArrowUp'||k=='w'||k=='W')dy=-1; if(k=='ArrowDown'||k=='s'||k=='S')dy=1;
       if(dx||dy){stopInput(); input.type='k'; input.key=k; input.dirX=dx;input.dirY=dy; beginInput(kbStep,240,120);}
       if(k=='Backspace')++restartCount;else restartCount=0; if(restartCount==10)restart(),restartCount=0;
-      n=+k,warpKey=(n>=2&&n<=5);if(!warpKey)warpCount=0;else if(++warpCount==10)warp(n),warpCount=0;
+      n=+k,warpKey=(n>=2&&n<=6);if(!warpKey)warpCount=0;else if(++warpCount==10)warp(n),warpCount=0;
       if(dev){ let coinKeys=['c','b','r','g'],idx=coinKeys.indexOf(k);
         if(idx>-1&&slotsUsed<4)slots[slotsUsed++]=idx,dHands();
         if(k=='x'&&slotsUsed>0)slots[--slotsUsed]=-1,dHands();
@@ -402,7 +402,7 @@
     document.documentElement.style.cssText+='--guyCol:#f00;--dirtCol:#422E20;--lightOffCol:#404000;'
     +'--beltOffCol:#031C03;'
     +'--c0Col:'+coinCols[0]+';--c1Col:'+coinCols[1]+';--c2Col:'+coinCols[2]+';--c3Col:'+coinCols[3]+';';
-    wildcardCol='#bbb',shroudCol='#777',shroudDarkCol='#444';
+    wildcardCol='#bbb',shroudCol='#777';
 
     restartCount=0,restartFlip=false,unlockDev=0,warpCount=0;
     input={ type:null,key:null,dirX:0,dirY:0,loop:null,targX:0,targY:0,pointerId:null,view:false,mouse:false
@@ -525,71 +525,58 @@
       +"S4R8qleS4U4rl<T7rw1rw","17R 1D4T~rxs>^ruR6drxD6Z3L3<quqU68<uuT5ubc1dc0",
 //#endregion
     /*26*/
-      "9TLBR1",
-      "9TL1",
-      "9TR",
+      "9",
+      "9",
+      "9",
       "7T1LRB 2xWdlldd>dWrc1","7T1LRB 2xWdlldd>dWrc2","11TLB2R28<uWursrg2rrdW2dToL4D4T5qjo3zzc0",
       "17B1L2 8T~eU3qqueueuererxreT7eWuuxrzR6>1rD3W5R6ubc0vvlbc01X4rbc07E4bc06uL3Tbxc0lddrrdd<ddrr1S3X4ddrdse^uull"
       +"7S4E4rsu<d","17RB 1D3T~rrrerruuT6L5dbc3<<dbc0^^rbc0>>ubc0Q3bc0L6D4bc0<D4bc07E3rbc01xR6Tbxc0R6xL4<lslzldlls>"
       +"R10uL84S3^uR11>rdL5<L3<ldR13dL13dR9>rrdL6<L4zR13dL13drr>R9zL11T9qwqc0",
     /*27*/
-      "9TL",
       "9",
-      "9R",
-
+      "9",
+      "9",
       "9R1B1TL 5qj38eWuL3Wzg0rg0rg'green_joinYellow'01xTc3>>>Tro9qolo6qo",
       "11B1L1TR 4xwug3uw8qWuR4WxTc0L33zdlu7eurdT5j31xToR3T",
       "11T2LRB2 7^eWR3srg'farm'2R4^L3slg3L4Weec3qc3dc2ec2R4xc3lc2ec2",
       "11B1R1TL 6qwdg'green_intro'3dw8qWuR4WxTc3uuT5dG3ugxxx7ep31xp3",
       "11L1B1TR 8qWu>dWlg3ug09qToU8T5xrG0uggggzW^U44erD4WzTc0rrT1xrTc3rdlT",
     /*28*/
-      "9L",
       "9",
-      "9R",
-
-      "11T1B1LR 8qwrg1rw5j3dj09qqG1ugggg4eTc1vvT1xToR3>R3T",
-      "9T1LR 2zwrg0rw9lWL4<W4r^uTc0ddT9<uG0ugxxx3zo",
+      "9",
+      "9",
+      "11T1B1LR 8qwrg1rw5j3djo9qqG1ugggg4eTc1vvT1xToR3>R3T",
+      "9T1LR 2zwrg0rw9lWL4<W4r^uTc0ddT9<uG0ugxxx3zolo",
       "13T2R1LB 6qwdg3dw5vG3ugggx1xc33zc38uc3",
       "13L1T1RB 2zwrg3rw 4>rvdG3uggxx5vdG3ugggx6<lvdG3ugxxx1xxc3",
-      /* Temporary checkpoint shuffle
       "13T1B1LR 8qWu>dWlg'green_spacer'0ug35vG3uxggx1xToD33zD3T7eTc0urdT9qTc3uzT",
-      */
-      "13T1B1LR 8qWu>dWlg'green_workout'0ug35vG3uxggx1xToD33zD3T7eTc0urdT9qTc3uzT",
-      // Temporary checkpoint shuffle
     /*29*/
-      "9L",
       "9",
-      "9R",
-
-      "11T1B1LR 8qwrg'green_joinRed'2rw5lj3rj0rj14eeG2dxgxg3zToD8T1xTc2rrT",
-      /* Temporary checkpoint shuffle
+      "9",
+      "9",
+      "11T1LR 7eg'green_joinRed'2rWdR7W5uj3rjo4eeG2dxgxg3zToD8T1xTc2rrT",
       "7LRB1 3lWL3dWlg'green_workout'05j3",
-      */
-      "7LRB1 3lWL3dWlg'green_spacer'05j3",
-      // Temporary checkpoint shuffle
       "13R1B1TL 8qwrg0rw1x>rToR4T5lU2G0dxgxgD5>G0ugxgx9qc31xc07ec0",
       "11R1L1TB 4ewdg0dw5^G0dxxxg7eTc0uuT3zo9qo",
       "13T1L1RB 4ewdg0dwX2dG0ugxxx>G0uxgxx>G0uxxgx>G0uxxxg2D3lo>o3zzc3",
     /*30*/
-      "9L",
-      "3TLB 5}",
-      "11R1B2L1T 4xw^wdg'three_intro'25jO^To>vv<<^^T1xc0",
-    
-      "11T1L1BR 4xWr^lWdg3rg15jO1xTc3ddT7eTc1uuT3zdTc0D6T",
+      "9",
+      "9",
+      "11R1B1LT 8qWu>dWlg3ug11xToR8T5jO7eTc0U7rD7T9qTc0U3lD3lU3T",
+      "11BRL1 1W>R7W4eWR6>2xvW1xxjO>xc1eg0>xc2zg1vc3vlc0lg0dW^uuW4xwug3rTc3rrTvdTc0llTqWr>rW",
       "11B1T1LR 5vG3uxxxg4rc12zwrg3rw",
       "13R1T1LB 6qwdg0dw5>^G0lxgggvvG0lggxg^L5G0rgxgg1xc33zc08u<lToR6T",
       "9L1R1TB 6qwdg3dwlc0uc1uc25vG3uxxxg",
       "13L1TR 5v<G2ugxxg>>G2uxggg",
     /*31*/
-      "9LB",
-      "9RB",
-      "9T2LRB 8^lTc3rreL4uR4uL4err1xW3z7e9qW",
-
+      "3TLB 5}",
+      "11BL1T 3dWD7W 5<uuWs>>sdvzllq1x3z7e",
+      "11T1BR 1dWD7rWdg'three_intro'25rjO3zToD8sqqlls^^rrT7e>c3rc0rc1rc2rc31xTc3D6T2zlTc0r>rT5<vTc1^^T",
       "11R3TLB 1xG0dxggg>G0dgxgg>G0dggxgrWD5<U5<D5vl>R3W7eG1rxggx",
       "13R3L3T1B 2zwrg1rw5eTo>vvs^<<<vs^^>T8^jo",
       "11L3R1TB 5eeuG0lxgxxL5dG0dxxgxD5rG0rxgxxR5uG0uxxgx",
       "13L1TB 4ewdg2dw5,2qTo^>vvv<^T",
       "13 1w7WR7exR3U3qeU7W8>T~E4T<<bc36qq@3l1qwvw8^l.5,3" ];
-    startRoom=[18,2]; devR=[30,3
+    startRoom=[18,2]; devR=[28,5
     ],devR=[0,0
     ];initRooms();</script></body></html>
